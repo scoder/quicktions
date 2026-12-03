@@ -1998,7 +1998,7 @@ class QuicktionsTest(unittest.TestCase):
 
         for bare_value in values:
             for value in [bare_value, ' ' + bare_value + ' ']:
-                print_value = value if len(value) < 50 else f"{value[:50]}…"
+                print_value = value if len(value) < 50 else f"{value[:35]}[…{len(value)}…]{value[-15:]}"
                 with self.subTest(s=print_value):
                     f = F(value)
                     pyf = fractions.Fraction(value)
