@@ -46,6 +46,22 @@ import re
 cdef object _operator_index = operator.index
 cdef object math_gcd = math.gcd
 
+
+cdef long long max_parsed_exponent = 10 ** 6
+
+def set_max_parsed_exponent(long long max_exp):
+    """Set the maximum exponent allowed by the parser.
+
+    Since large integer multiplication and exponentiation can take considerable time,
+    reducing the maximum exponent to a reasonably low limit can guard against
+    long parse times on untrusted input.
+
+    Default is 10**6, which allows parsing string values like '12.34e1_000_000'.
+    """
+    global max_parsed_exponent
+    max_parsed_exponent = max_exp
+
+
 # Cache widely used 10**x int objects.
 # Py3.12/Ubuntu64: sys.getsizeof(tuple[58]) == 512 bytes, tuple[91] == 768, tuple[123] == 1024
 DEF CACHED_POW10 = 91
@@ -1843,7 +1859,10 @@ cdef _raise_parse_overflow(s):
     s = repr(s)
     if s[0] == 'b':
         s = s[1:]
-    raise ValueError(f"Exponent too large for Fraction: {s}") from None
+    raise ValueError(
+        f"Exponent too large for Fraction: {s}. "
+        f"You can raise the limit with {__name__}.set_max_parsed_exponent(limit)."
+        ) from None
 
 
 cdef extern from *:
@@ -2287,7 +2306,8 @@ cdef tuple _parse_fraction(AnyString s, Py_ssize_t s_len, orig_str):
                 state = EXP
 
                 # fast-path for consecutive digits
-                while pos < s_len and iexp <= MAX_SMALL_NUMBER:
+                exponent_limit = max_parsed_exponent
+                while pos < s_len and iexp <= exponent_limit:
                     c = _char_at(s_data, s_kind, pos) if AnyString is unicode else cdata[pos]
                     digit = _parse_digit(NULL, c, allow_unicode)
                     if digit == -1:
@@ -2295,7 +2315,7 @@ cdef tuple _parse_fraction(AnyString s, Py_ssize_t s_len, orig_str):
                     iexp = iexp * 10 + digit
                     pos += 1
 
-                if iexp > MAX_SMALL_NUMBER:
+                if iexp > exponent_limit:
                     _raise_parse_overflow(orig_str)
             else:
                 _raise_invalid_input(orig_str)

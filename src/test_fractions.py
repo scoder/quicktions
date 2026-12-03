@@ -2004,6 +2004,16 @@ class QuicktionsTest(unittest.TestCase):
                     pyf = fractions.Fraction(value)
                     self.assertEqual(f, pyf, value)
 
+    def test_large_exponent_raises(self):
+        default_max_exp10 = 6
+        F(f"1e{10**default_max_exp10:_d}")  # default maximum exponent still succeeds
+
+        expected_message = r"Exponent too large for Fraction: .* You can raise the limit with .*quicktions\.set_max_parsed_exponent"
+        for exp10 in range(default_max_exp10, default_max_exp10 + 20, 3):
+            exp = 10 ** exp10 + 1
+            with self.subTest(exp=exp):
+                self.assertRaisesRegex(ValueError, expected_message, F, f"1e{exp:_d}")
+
     def test_gcd_impl(self):
         print(quicktions.GCD_IMPL, end=' ')
         self.assertIn(quicktions.GCD_IMPL, ['euclid', 'binary', 'hybrid'])
