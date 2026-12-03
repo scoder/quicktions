@@ -1927,7 +1927,7 @@ cdef tuple _parse_fraction(AnyString s, Py_ssize_t s_len, orig_str):
     cdef unsigned int udigit
     cdef long long inum = 0, idecimal = 0, idenom = 0, iexp = 0
     cdef ullong igcd
-    cdef object num = None, decimal, denom
+    cdef object num = None, denom
     # 2^n > 10^(n * 5/17)
     cdef Py_ssize_t max_decimal_len = <Py_ssize_t> (sizeof(inum) * 8) * 5 // 17
 
