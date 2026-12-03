@@ -1995,10 +1995,14 @@ class QuicktionsTest(unittest.TestCase):
             for v in ([value, value.replace('/', '.'), value.replace('/', '.') + "E" + value[:4]]
                       if '/' in value else [value])
         ]
-        for value in values:
-            f = F(value)
-            pyf = fractions.Fraction(value)
-            self.assertEqual(f, pyf, value)
+
+        for bare_value in values:
+            for value in [bare_value, ' ' + bare_value + ' ']:
+                print_value = value if len(value) < 50 else f"{value[:50]}…"
+                with self.subTest(s=print_value):
+                    f = F(value)
+                    pyf = fractions.Fraction(value)
+                    self.assertEqual(f, pyf, value)
 
     def test_gcd_impl(self):
         print(quicktions.GCD_IMPL, end=' ')

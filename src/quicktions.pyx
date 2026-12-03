@@ -2225,6 +2225,7 @@ cdef tuple _parse_fraction(AnyString s, Py_ssize_t s_len, orig_str):
                 else:
                     if c.isspace():
                         if state in (DECIMAL, DECIMAL_DOT):
+                            num = _parse_pylong(c_digits_start, &c_digits)
                             state = END_SPACE
                         else:
                             _raise_invalid_input(orig_str)
