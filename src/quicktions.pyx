@@ -823,7 +823,7 @@ cdef class Fraction:
             return _fraction_from_coprime_ints((<Fraction> number)._numerator, (<Fraction> number)._denominator, cls)
 
         elif type(number) is float:
-            n, d = (<float> number).as_integer_ratio()
+            n, d = (<cython.py_float> number).as_integer_ratio()
             return _fraction_from_coprime_ints(n, d, cls)
 
         elif isinstance(number, int):

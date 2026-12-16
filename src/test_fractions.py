@@ -781,6 +781,11 @@ class FractionTest(unittest.TestCase):
         self.assertRaises(OverflowError, cls.from_number, float('inf'))
         self.assertRaises(OverflowError, cls.from_number, Decimal('inf'))
 
+        # Conversion uses double precision, not single float precision.
+        f = cls.from_number(0.1)
+        self.assertGreater(f.numerator, 10**12)
+        self.assertGreater(f.denominator, 10**12)
+
         # as_integer_ratio not defined in a class
         class A:
             pass
