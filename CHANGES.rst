@@ -1,6 +1,21 @@
 ChangeLog
 =========
 
+1.25 (2026-12-??)
+-----------------
+
+* Parsing long decimal strings with trailing spaces failed.
+
+* Parsing large floating point exponents > 1_000_000 (as in ``"12.34e1_000_001"``)
+  now raises a ``ValueError`` to prevent excessive parse times.
+  This limit can be raised or lowered by an application with a new module function
+  ``quicktions.set_max_parsed_exponent(limit)``.
+
+* ``Fraction.from_float()`` lost precision in version 1.24 when passing a Python float.
+
+* Built using Cython 3.3.2.
+
+
 1.24 (2026-10-10)
 -----------------
 
