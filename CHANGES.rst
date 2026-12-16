@@ -1,7 +1,7 @@
 ChangeLog
 =========
 
-1.25 (2026-12-??)
+1.25 (2026-12-16)
 -----------------
 
 * Parsing long decimal strings with trailing spaces failed.
