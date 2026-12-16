@@ -85,7 +85,8 @@ cdef unsigned long long[CACHED_POW10] _C_POW_10
 cdef tuple POW_10 = _cache_pow10()
 
 
-cdef unsigned long long _c_pow10(Py_ssize_t i):
+@cython.boundscheck(False)
+cdef unsigned long long _c_pow10(Py_ssize_t i) noexcept:
     return _C_POW_10[i]
 
 
@@ -379,7 +380,7 @@ cdef _py_gcd(ullong a, ullong b):
     return _c_gcd(a, b) if b else a
 
 
-cdef ullong _c_gcd_euclid(ullong a, ullong b) nogil:
+cdef ullong _c_gcd_euclid(ullong a, ullong b) noexcept nogil:
     if not b:
         return a
     if a <= <ullong>INT_MAX*2+1 and b <= <ullong>INT_MAX*2+1:
@@ -390,7 +391,7 @@ cdef ullong _c_gcd_euclid(ullong a, ullong b) nogil:
         return _euclid_gcd[ullong](a, b)
 
 
-cdef ullong _c_gcd_binary(ullong a, ullong b) nogil:
+cdef ullong _c_gcd_binary(ullong a, ullong b) noexcept nogil:
     if not b:
         return a
     if HAS_FAST_CTZ_uint and a <= <ullong>INT_MAX*2+1 and b <= <ullong>INT_MAX*2+1:
@@ -403,7 +404,7 @@ cdef ullong _c_gcd_binary(ullong a, ullong b) nogil:
         return _c_gcd_euclid(a, b)
 
 
-cdef ullong _c_gcd_hybrid2(ullong a, ullong b) nogil:
+cdef ullong _c_gcd_hybrid2(ullong a, ullong b) noexcept nogil:
     if not b:
         return a
     if HAS_FAST_CTZ_uint and a <= <ullong>INT_MAX*2+1 and b <= <ullong>INT_MAX*2+1:
@@ -416,7 +417,7 @@ cdef ullong _c_gcd_hybrid2(ullong a, ullong b) nogil:
         return _c_gcd_euclid(a, b)
 
 
-cdef ullong _c_gcd_hybrid(ullong a, ullong b) nogil:
+cdef ullong _c_gcd_hybrid(ullong a, ullong b) noexcept nogil:
     if not b:
         return a
     if HAS_FAST_CTZ_uint and a <= <ullong>INT_MAX and b <= <ullong>INT_MAX:
@@ -429,7 +430,7 @@ cdef ullong _c_gcd_hybrid(ullong a, ullong b) nogil:
         return _c_gcd_euclid(a, b)
 
 
-ctypedef ullong (*fast_cgcd)(ullong a, ullong b) nogil
+ctypedef ullong (*fast_cgcd)(ullong a, ullong b) noexcept nogil
 
 cdef fast_cgcd _c_gcd = NULL
 cdef fast_cgcd _c_gcd_best_hybrid = NULL
@@ -1848,15 +1849,15 @@ cdef enum ParserState:
     DENOM_SPACE          # '\s'+
 
 
-cdef _raise_invalid_input(s):
-    s = repr(s)
-    if s[:2] in ('b"', "b'"):
+cdef _raise_invalid_input(input_string):
+    s: str = repr(input_string)
+    if s.startswith(('b"', "b'")):
         s = s[1:]
     raise ValueError(f'Invalid literal for Fraction: {s}') from None
 
 
-cdef _raise_parse_overflow(s):
-    s = repr(s)
+cdef _raise_parse_overflow(input_string):
+    s: str = repr(input_string)
     if s[0] == 'b':
         s = s[1:]
     raise ValueError(
