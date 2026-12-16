@@ -27,7 +27,7 @@ Issues = "https://github.com/scoder/quicktions/issues"
 Changelog = "https://github.com/scoder/quicktions/blob/master/CHANGES.rst"
 
 [build-system]
-requires = ["Cython>=3.3.0", "setuptools"]
+requires = ["Cython>=3.3.2", "setuptools"]
 
 [tool.cibuildwheel]
 build-verbosity = 2
@@ -61,12 +61,12 @@ RANLIB = "gcc-ranlib"
 [[tool.cibuildwheel.overrides]]
 select = "*linux_i686"
 inherit.environment = "append"
-environment.CFLAGS = "-O3 -g1 -pipe -fPIC -march=core2 -mtune=generic -mno-ssse3"
+environment.CFLAGS = "-O3 -g1 -pipe -fPIC -march=x86-64 -mtune=generic -mno-ssse3"
 
 [[tool.cibuildwheel.overrides]]
 select = "*linux_x86_64"
 inherit.environment = "append"
-environment.CFLAGS = "-O3 -g1 -pipe -fPIC -march=core2 -mtune=generic -mno-ssse3"
+environment.CFLAGS = "-O3 -g1 -pipe -fPIC -march=x86-64 -mtune=generic -mno-ssse3"
 
 [[tool.cibuildwheel.overrides]]
 select = "*aarch64"

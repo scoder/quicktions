@@ -1,5 +1,5 @@
 tox
 pytest
 coverage
-Cython>=3.3.0
+Cython>=3.3.2
 codecov
